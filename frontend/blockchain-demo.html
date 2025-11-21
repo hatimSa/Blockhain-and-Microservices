@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blockchain Demo UI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-start: #0f172a;
+            --bg-end: #0b3a67;
+            --card: #ffffff;
+            --muted: #94a3b8;
+            --accent: #06b6d4;
+            --glass: rgba(255, 255, 255, 0.06);
+            --supplier: #f59e0b;
+            --transport: #8b5cf6;
+            --retail: #10b981;
+            --blockchain: #06b6d4;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body,
+        #root {
+            height: 100%;
+            margin: 0
+        }
+
+        body {
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+            background: linear-gradient(180deg, var(--bg-start), var(--bg-end));
+            color: #e6eef8;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            padding: 32px;
+            min-height: 100vh;
+        }
+
+        .app {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px
+        }
+
+        .brand {
+            display: flex;
+            gap: 12px;
+            align-items: center
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), #7c3aed);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem
+        }
+
+        .panel {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.02));
+            padding: 18px;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(2, 6, 23, 0.6);
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            color: var(--muted);
+            margin-bottom: 6px
+        }
+
+        input,
+        select {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 8px 10px;
+            border-radius: 8px;
+            color: inherit;
+            outline: none;
+            width: 100%;
+            font-family: inherit;
+            font-size: 0.95rem
+        }
+
+        input::placeholder {
+            color: var(--muted)
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--accent)
+        }
+
+        button {
+            background: var(--accent);
+            border: none;
+            color: #042027;
+            padding: 8px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            width: 100%;
+            transition: all 0.2s
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-1px)
+        }
+
+        button.secondary {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--muted);
+            font-weight: 600
+        }
+
+        button.secondary:hover {
+            background: rgba(255, 255, 255, 0.02)
+        }
+
+        .status {
+            margin-top: 10px;
+            color: var(--muted);
+            font-size: 0.9rem;
+            min-height: 20px
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 18px;
+            margin-top: 18px
+        }
+
+        .blocks {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 600px;
+            overflow-y: auto
+        }
+
+        .blocks::-webkit-scrollbar {
+            width: 8px
+        }
+
+        .blocks::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 4px
+        }
+
+        .blocks::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px
+        }
+
+        .block {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(0, 0, 0, 0.02));
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-left: 4px solid var(--accent)
+        }
+
+        .block.supplier {
+            border-left-color: var(--supplier)
+        }
+
+        .block.transport {
+            border-left-color: var(--transport)
+        }
+
+        .block.retail {
+            border-left-color: var(--retail)
+        }
+
+        .block.blockchain {
+            border-left-color: var(--blockchain)
+        }
+
+        .service-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-right: 8px
+        }
+
+        .service-badge.supplier {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--supplier)
+        }
+
+        .service-badge.transport {
+            background: rgba(139, 92, 246, 0.2);
+            color: var(--transport)
+        }
+
+        .service-badge.retail {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--retail)
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px
+        }
+
+        .quick-actions button {
+            font-size: 0.9rem;
+            padding: 12px;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .quick-actions .icon {
+            font-size: 1.2rem;
+            min-width: 20px
+        }
+
+        .valid-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--retail)
+        }
+
+        .valid-badge.invalid {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444
+        }
+
+        .meta {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-top: 6px
+        }
+
+        .muted {
+            color: var(--muted)
+        }
+
+        .empty {
+            padding: 18px;
+            text-align: center;
+            color: var(--muted)
+        }
+
+        @media(max-width:900px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            body {
+                padding: 16px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script crossorigin
+        src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function App() {
+            const [chain, setChain] = useState([]);
+            const [service, setService] = useState('Supplier');
+            const [action, setAction] = useState('');
+            const [status, setStatus] = useState('');
+            const [filter, setFilter] = useState('All');
+            const [isValid, setIsValid] = useState(null);
+            const [lastValidatedTime, setLastValidatedTime] = useState(null);
+
+            const API_BASE = 'http://127.0.0.1:8000';
+
+            const serviceIcons = {
+                'Supplier': '📦',
+                'Transport': '🚚',
+                'Retail': '🏪',
+                'Blockchain': '⛓️'
+            };
+
+            async function fetchChain() {
+                try {
+                    const res = await fetch(`${API_BASE}/chain`);
+                    if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+                    const data = await res.json();
+                    setChain(data.reverse());
+
+                    // Scroll automatique vers le dernier bloc
+                    const container = document.querySelector('.blocks');
+                    if (container) container.scrollTop = 0; // latest first
+                } catch (e) {
+                    setStatus('Error fetching chain: ' + e.message);
+                }
+            }
+
+            async function validateChain() {
+                try {
+                    const res = await fetch(`${API_BASE}/validate_chain`);
+                    if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+                    const data = await res.json();
+                    setIsValid(data.valid);
+                    setStatus(data.valid ? '✅ Blockchain is valid!' : `❌ Invalid at block ${data.error_at_block}`);
+
+                    // Enregistrer l’heure de la dernière validation
+                    setLastValidatedTime(new Date().toLocaleTimeString());
+                } catch (e) {
+                    setStatus('Error validating: ' + e.message);
+                }
+            }
+
+            useEffect(() => { 
+                fetchChain();
+                validateChain();
+            }, []);
+
+            async function submitEvent(e) {
+                e.preventDefault();
+                if (!action || action.trim().length === 0) {
+                    setStatus('Please enter an action.');
+                    return;
+                }
+
+                // Animation / status de mining
+                setStatus('⏳ Mining new block...')
+                try {
+                    const res = await fetch(`${API_BASE}/add_event`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ service, action })
+                    });
+                    if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+                    const body = await res.json();
+                    setStatus(body.message ? `✅ ${body.message}` : JSON.stringify(body));
+                    setAction('');
+                    await fetchChain();
+                    await validateChain();
+                } catch (err) {
+                    setStatus('Error sending event: ' + err.message);
+                }
+            }
+
+            const getServiceClass = (blockData) => {
+                if (blockData.includes('Supplier')) return 'supplier';
+                if (blockData.includes('Transport')) return 'transport';
+                if (blockData.includes('Retail')) return 'retail';
+                return 'blockchain';
+            };
+
+            const getServiceName = (blockData) => {
+                if (blockData.includes('Supplier')) return 'Supplier';
+                if (blockData.includes('Transport')) return 'Transport';
+                if (blockData.includes('Retail')) return 'Retail';
+                return 'Blockchain';
+            };
+
+            const filteredChain = filter === 'All' 
+                ? chain 
+                : chain.filter(b => getServiceName(b.data) === filter);
+
+            return (
+                <div className="app">
+                    <div className="header">
+                        <div className="brand">
+                            <div className="logo">BC</div>
+                            <div>
+                                <h1 style={{ margin: 0 }}>Supply Chain Blockchain</h1>
+                                <div className="muted">Immutable event ledger for logistics</div>
+                            </div>
+                        </div>
+                        <div style={{ textAlign: 'right' }}>
+                            <div className="muted">Status:</div>
+                            <div style={{ marginTop: 4 }}>
+                                <span className={`valid-badge ${isValid === false ? 'invalid' : ''}`}>
+                                    {isValid === null ? '⏳ Checking...' : (isValid ? '✅ Valid' : '❌ Invalid')}
+                                </span>
+                                {lastValidatedTime && <span style={{ marginLeft: 12, fontSize: '0.85rem', color: 'var(--muted)' }}>Last checked: {lastValidatedTime}</span>}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="grid">
+                        <div>
+                            <div className="panel">
+                                <h2 style={{ marginTop: 0 }}>Record an event</h2>
+                                <form onSubmit={submitEvent}>
+                                    <div style={{ display: 'flex', gap: 12, alignItems: 'flex-end' }}>
+                                        <div style={{ flex: 1 }}>
+                                            <label>Service</label>
+                                            <select value={service} onChange={e => setService(e.target.value)}>
+                                                <option>Supplier</option>
+                                                <option>Transport</option>
+                                                <option>Retail</option>
+                                            </select>
+                                        </div>
+                                        <div style={{ width: 120 }}>
+                                            <label>&nbsp;</label>
+                                            <button type="submit">Send</button>
+                                        </div>
+                                    </div>
+
+                                    <div style={{ marginTop: 12 }}>
+                                        <label>Action</label>
+                                        <input value={action} onChange={e => setAction(e.target.value)} placeholder="e.g. Shipment created (50 boxes)" />
+                                    </div>
+
+                                    <div className="status">{status}</div>
+                                </form>
+                            </div>
+
+                            <div style={{ marginTop: 12 }} className="panel">
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                                    <h3 style={{ margin: 0 }}>Blockchain (latest first)</h3>
+                                    <select value={filter} onChange={e => setFilter(e.target.value)} style={{ width: 120 }}>
+                                        <option>All</option>
+                                        <option>Supplier</option>
+                                        <option>Transport</option>
+                                        <option>Retail</option>
+                                    </select>
+                                </div>
+                                <div className="blocks">
+                                    {filteredChain.length === 0 && <div className="empty">No blocks yet.</div>}
+                                    {filteredChain.map(b => {
+                                        const svc = getServiceName(b.data);
+                                        const cls = getServiceClass(b.data);
+                                        return (
+                                            <div key={b.hash} className={`block ${cls}`}>
+                                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                        <span style={{ fontSize: '1.1rem' }}>{serviceIcons[svc] || '⛓️'}</span>
+                                                        <span className={`service-badge ${cls}`}>{svc}</span>
+                                                        <strong>#{b.index}</strong>
+                                                    </div>
+                                                    <div className="muted" style={{ fontSize: '0.85rem' }}>{b.hash.slice(0, 12)}…</div>
+                                                </div>
+                                                <div style={{ marginTop: 8, fontSize: '0.95rem' }}>{b.data}</div>
+                                                <div className="meta"><span>Timestamp: {b.timestamp}</span> | Prev: <span className="muted">{b.previous_hash.slice(0, 12)}…</span></div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div className="panel">
+                                <h3 style={{ marginTop: 0 }}>Actions</h3>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                    <button onClick={fetchChain} className="secondary">🔄 Refresh Chain</button>
+                                    <button onClick={validateChain} className="secondary">✓ Validate Chain</button>
+                                    <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)', marginTop: 8, paddingTop: 8 }}>
+                                        <p style={{ fontSize: '0.85rem', color: 'var(--muted)', margin: '0 0 8px 0' }}>Quick actions:</p>
+                                    </div>
+                                    <button onClick={() => { setService('Supplier'); setAction('Shipment created (50 boxes)'); }} className="secondary">📦 Supplier shipment</button>
+                                    <button onClick={() => { setService('Transport'); setAction('Shipment in transit'); }} className="secondary">🚚 In transit</button>
+                                    <button onClick={() => { setService('Transport'); setAction('Delivery checkpoint reached'); }} className="secondary">🚚 Checkpoint</button>
+                                    <button onClick={() => { setService('Retail'); setAction('Shipment received (50 boxes)'); }} className="secondary">🏪 Received</button>
+                                </div>
+                            </div>
+
+                            <div className="panel" style={{ marginTop: 12 }}>
+                                <h3 style={{ marginTop: 0, fontSize: '0.95rem' }}>Legend</h3>
+                                <div style={{ fontSize: '0.85rem', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                                    <div>📦 <strong>Supplier</strong> - Origin & packaging</div>
+                                    <div>🚚 <strong>Transport</strong> - Logistics & delivery</div>
+                                    <div>🏪 <strong>Retail</strong> - Final destination</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(React.createElement(App));
+    </script>
+</body>
+
+</html>
